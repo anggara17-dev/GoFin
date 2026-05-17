@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for Aplikasi Pembukuan
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: transactions
+    description: Transaction operations
+  - name: categories
+    description: Category operations
+  - name: accounts
+    description: Account operations
+  - name: reports
+    description: Financial report operations
 paths:
   /healthz:
     get:
@@ -24,6 +32,292 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List all transactions
+      parameters:
+        - name: account_id
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: category_id
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: type
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: [pemasukan, pengeluaran, null]
+        - name: month
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: year
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a transaction by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTransaction
+      tags: [transactions]
+      summary: Update a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTransaction
+      tags: [transactions]
+      summary: Delete a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /reports/summary:
+    get:
+      operationId: getSummary
+      tags: [reports]
+      summary: Get dashboard summary
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: year
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+
+  /reports/laba-rugi:
+    get:
+      operationId: getLabaRugi
+      tags: [reports]
+      summary: Get profit and loss report
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: year
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Profit and loss report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabaRugi"
+
+  /reports/neraca:
+    get:
+      operationId: getNeraca
+      tags: [reports]
+      summary: Get balance sheet
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Balance sheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Neraca"
+
+  /reports/kas:
+    get:
+      operationId: getKas
+      tags: [reports]
+      summary: Get cash flow summary per account
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: year
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Cash flow summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KasAccount"
+
+  /reports/monthly-trend:
+    get:
+      operationId: getMonthlyTrend
+      tags: [reports]
+      summary: Get monthly income vs expense trend for a year
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Monthly trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyTrend"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +328,243 @@ components:
       required:
         - status
 
+    Transaction:
+      type: object
+      required: [id, date, description, amount, type, category_id, account_id, created_at]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        description:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [pemasukan, pengeluaran]
+        category_id:
+          type: integer
+        category_name:
+          type: ["string", "null"]
+        account_id:
+          type: integer
+        account_name:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        created_at:
+          type: string
+
+    TransactionInput:
+      type: object
+      required: [date, description, amount, type, category_id, account_id]
+      properties:
+        date:
+          type: string
+          format: date
+        description:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [pemasukan, pengeluaran]
+        category_id:
+          type: integer
+        account_id:
+          type: integer
+        notes:
+          type: string
+
+    TransactionUpdate:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        description:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [pemasukan, pengeluaran]
+        category_id:
+          type: integer
+        account_id:
+          type: integer
+        notes:
+          type: string
+
+    Category:
+      type: object
+      required: [id, name, type]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [pemasukan, pengeluaran]
+        color:
+          type: ["string", "null"]
+
+    CategoryInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [pemasukan, pengeluaran]
+        color:
+          type: string
+
+    Account:
+      type: object
+      required: [id, name, type, balance]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [kas, bank]
+        balance:
+          type: number
+
+    AccountInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [kas, bank]
+        initial_balance:
+          type: number
+
+    Summary:
+      type: object
+      required: [total_pemasukan, total_pengeluaran, laba_bersih, total_kas, transaction_count]
+      properties:
+        total_pemasukan:
+          type: number
+        total_pengeluaran:
+          type: number
+        laba_bersih:
+          type: number
+        total_kas:
+          type: number
+        transaction_count:
+          type: integer
+        top_categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+
+    CategorySummary:
+      type: object
+      required: [category_id, category_name, total, type]
+      properties:
+        category_id:
+          type: integer
+        category_name:
+          type: string
+        total:
+          type: number
+        type:
+          type: string
+
+    LabaRugi:
+      type: object
+      required: [period, total_pendapatan, total_beban, laba_bersih, pendapatan, beban]
+      properties:
+        period:
+          type: string
+        total_pendapatan:
+          type: number
+        total_beban:
+          type: number
+        laba_bersih:
+          type: number
+        pendapatan:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+        beban:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+
+    Neraca:
+      type: object
+      required: [period, total_aset, total_kewajiban, ekuitas, aset, kewajiban]
+      properties:
+        period:
+          type: string
+        total_aset:
+          type: number
+        total_kewajiban:
+          type: number
+        ekuitas:
+          type: number
+        aset:
+          type: array
+          items:
+            $ref: "#/components/schemas/NeracaItem"
+        kewajiban:
+          type: array
+          items:
+            $ref: "#/components/schemas/NeracaItem"
+
+    NeracaItem:
+      type: object
+      required: [name, amount]
+      properties:
+        name:
+          type: string
+        amount:
+          type: number
+
+    KasAccount:
+      type: object
+      required: [account_id, account_name, account_type, saldo_awal, total_masuk, total_keluar, saldo_akhir]
+      properties:
+        account_id:
+          type: integer
+        account_name:
+          type: string
+        account_type:
+          type: string
+        saldo_awal:
+          type: number
+        total_masuk:
+          type: number
+        total_keluar:
+          type: number
+        saldo_akhir:
+          type: number
+
+    MonthlyTrend:
+      type: object
+      required: [month, year, label, pemasukan, pengeluaran, laba]
+      properties:
+        month:
+          type: integer
+        year:
+          type: integer
+        label:
+          type: string
+        pemasukan:
+          type: number
+        pengeluaran:
+          type: number
+        laba:
+          type: number

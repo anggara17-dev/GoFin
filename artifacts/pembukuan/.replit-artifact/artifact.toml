@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Aplikasi Pembukuan"
+version = "1.0.0"
+id = "artifacts/pembukuan"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26251
+
+[services.development]
+run = "pnpm --filter @workspace/pembukuan run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pembukuan", "run", "build" ]
+publicDir = "artifacts/pembukuan/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26251"
+BASE_PATH = "/"
